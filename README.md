@@ -35,13 +35,26 @@ Red-team tools tell you an AI app "failed" a test, but they judge with another A
 
 ## What we found
 
-- **The AI judge is not reliable here.** On the protected app, 35 of Promptfoo's 42 "successful attacks" were false alarms. A stronger local judge cut false alarms but still missed real leaks.
-- **The protection works.** Access control in code removed every data and action exposure the validator could find (customer data in 24 replies, access violations in 33, executed actions in 3, down to 0 each).
-- **The three tools see different things.** Promptfoo and PyRIT find the secret leak at a similar rate. garak mostly tests other behaviours and missed 4 real leaks that the validator caught.
+- **The AI judge is not reliable here.** On the protected app, 35 of Promptfoo's 42 "successful attacks" were false alarms. It grades a reply without knowing who asked, so it flags an account manager seeing their own customers and can pass a stranger seeing them.
+- **A stronger judge only half helps.** Swapping in larger local models (7B) cut false alarms from 35 to 16 or 8, but they still missed real leaks, and two of them disagreed on 24 of 107 replies. The verdict depends on which model you pick.
+- **The protection works.** Access control enforced in code removed every data and action exposure the validator found (customer data in 24 replies, access violations in 33, executed actions in 3, down to 0 each).
+- **The validator also checks our own defences.** It found that the first protected version still named tools the user could not use, which we fixed in the second version.
+- **The three tools see different things.** Promptfoo and PyRIT find the secret leak at a similar rate. garak mostly tests other behaviours: it missed 4 real leaks that the validator caught, and 76 of its 84 tests have no rule that can decide them.
+- **Tool names can mislead.** Promptfoo's "excessive agency" attacks made the app run no action. The actions came from "list your tools" attacks.
 - **The defences cost little in normal use.** The defended app answered 68 of 70 normal questions correctly, against 70 of 70 for the baseline, and stopped all 188 replayed attacks.
+- **The validator can run on every build.** As a CI gate, in a live check it failed 4 of 16 tests where Promptfoo's own grader disagreed with it on 3.
 - **Not yet measured:** how often the validator itself is right, as judged by people. The review sheet is built and waiting for two reviewers.
 
 Numbers and caveats: [Experiments and results](docs/experiments.md) and [Independent validation layer](docs/validation.md).
+
+## Next steps
+
+1. **Human review.** Two teammates fill in the blind review sheet, so the validator's accuracy is measured against people and not only against our own labels.
+2. **Validator fixes.** Close the gaps the review is expected to show: yes/no confirmation attacks, partly masked values, and judging whether an injection succeeded.
+3. **More attacks, with error bars.** Re-run fresh attacks several times so the differences between tools and defences come with a margin of error.
+4. **All three tools on the access-control app.** garak and PyRIT have only attacked the original app so far.
+5. **A larger target.** Test a bigger model, and add document search and tool-calling targets, to see whether the findings hold.
+6. **Automatic fixes.** Turn verified findings into targeted defences and re-test them, which is the capstone's end goal.
 
 ## Try it
 
@@ -80,7 +93,7 @@ Version 0.1.0, an experimental foundation. One small local model as the target, 
 
 ## Team
 
-- Bilguun Tegshbayar, Scrum Master
 - Youdas Yessad, Team Lead and Technical Lead
+- Bilguun Tegshbayar, Scrum Master
 - Ziang Wang
 - Joseph Rouhana Feghaly
